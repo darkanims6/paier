@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore Paier and Elora College School Pay demo apps."
+    />
+    <link rel="icon" href="data:," />
+    <title>Paier · Web demos</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #17231e;
+        background: #f6f7f2;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+      main { width: min(100%, 760px); }
+      .eyebrow { color: #1d654d; font-size: 12px; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; }
+      h1 { font-size: clamp(2.4rem, 8vw, 4rem); letter-spacing: -0.07em; margin: 12px 0; }
+      .intro { color: #66736b; font-size: 1.1rem; line-height: 1.6; max-width: 580px; }
+      .apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 32px 0; }
+      .app { display: block; padding: 24px; border: 1px solid #e5e9e1; border-radius: 24px; background: white; color: inherit; text-decoration: none; transition: transform 140ms ease, border-color 140ms ease; }
+      .app:hover, .app:focus-visible { transform: translateY(-2px); border-color: #1d654d; outline: none; }
+      .app h2 { margin: 0 0 8px; font-size: 1.35rem; }
+      .app p { min-height: 48px; margin: 0; color: #66736b; line-height: 1.5; }
+      .open { display: inline-block; margin-top: 20px; font-weight: 800; color: #1d654d; }
+      .notice { border-left: 4px solid #d5ab45; padding: 12px 16px; color: #66736b; background: #fff8e6; line-height: 1.55; }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Paier · Web demos</p>
+      <h1>Payments, made simple.</h1>
+      <p class="intro">Try the Paier payment-link prototype or Elora College’s School Pay portal in your browser.</p>
+      <section class="apps" aria-label="Demo apps">
+        <a class="app" href="./paier/">
+          <h2>Paier</h2>
+          <p>Payment links, mock checkout, receipts, and escrow demonstrations.</p>
+          <span class="open">Open Paier →</span>
+        </a>
+        <a class="app" href="./school-pay/">
+          <h2>Elora College School Pay</h2>
+          <p>Student fee lookup, mock payments, receipts, and a demo bursar panel.</p>
+          <span class="open">Open School Pay →</span>
+        </a>
+      </section>
+      <p class="notice"><strong>Testing only:</strong> no real payments are processed. School Pay records and admin changes are stored in this browser only; the demo admin panel has no secure sign-in.</p>
+    </main>
+  </body>
+</html>

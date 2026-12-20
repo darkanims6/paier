@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Alert,
+  Platform,
   Pressable,
   StyleSheet,
   Switch,
@@ -11,6 +12,7 @@ import {
 import {
   checkoutMock,
   formatNaira,
+  parseNairaToKobo,
   students as startingStudents,
 } from "@paier/core";
 import type {
@@ -27,6 +29,7 @@ import {
   ScreenFrame,
   StatusPill,
 } from "@paier/ui";
+import { readStudentData, writeStudentData } from "./studentStorage";
 
 type Page = "lookup" | "checkout" | "receipt" | "admin";
 type StatusFilter = "all" | "paid" | "pending";
@@ -35,12 +38,18 @@ const convenienceFeeKobo = 40_000;
 const classOptions = ["All", "JSS1", "JSS2", "JSS3", "SS1", "SS2", "SS3"];
 
 function isStudentPaid(student: Student) {
-  return student.fees.every((fee) => fee.status === "paid");
+  return (
+    student.fees.length > 0 &&
+    student.fees.every((fee) => fee.status === "paid")
+  );
 }
 
 export default function App() {
   const [page, setPage] = useState<Page>("lookup");
   const [students, setStudents] = useState(startingStudents);
+  const [storageLoaded, setStorageLoaded] = useState(false);
+  const [storageWritable, setStorageWritable] = useState(false);
+  const [storageError, setStorageError] = useState<string | null>(null);
   const [studentIdInput, setStudentIdInput] = useState("");
   const [activeStudentId, setActiveStudentId] = useState<string | null>(null);
   const [selectedFeeIds, setSelectedFeeIds] = useState<string[]>([]);
@@ -54,6 +63,48 @@ export default function App() {
   const [shouldFail, setShouldFail] = useState(false);
   const [classFilter, setClassFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [newStudentId, setNewStudentId] = useState("");
+  const [newStudentName, setNewStudentName] = useState("");
+  const [newStudentClass, setNewStudentClass] = useState("");
+  const [editingStudentId, setEditingStudentId] = useState<string | null>(null);
+  const [editStudentName, setEditStudentName] = useState("");
+  const [editStudentClass, setEditStudentClass] = useState("");
+  const [addingFeeFor, setAddingFeeFor] = useState<string | null>(null);
+  const [newFeeLabel, setNewFeeLabel] = useState("");
+  const [newFeeAmount, setNewFeeAmount] = useState("");
+  const [adminError, setAdminError] = useState("");
+
+  useEffect(() => {
+    if (Platform.OS !== "web") {
+      setStorageLoaded(true);
+      return;
+    }
+
+    const saved = readStudentData();
+    setStudents(saved.students);
+    setStorageError(saved.error);
+    setStorageWritable(saved.writable);
+    setStorageLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS !== "web" || !storageLoaded || !storageWritable) return;
+
+    try {
+      writeStudentData(students);
+      setStorageError(null);
+    } catch (error) {
+      const reason =
+        error instanceof Error ? error.message : "The browser storage is unavailable.";
+      setStorageError(`Could not save demo records: ${reason}`);
+    }
+  }, [storageLoaded, storageWritable, students]);
+
+  function updateStudents(updater: (current: Student[]) => Student[]) {
+    setStorageWritable(true);
+    setStorageError(null);
+    setStudents(updater);
+  }
 
   const activeStudent =
     students.find((student) => student.id === activeStudentId) ?? null;
@@ -82,6 +133,131 @@ export default function App() {
       }),
     [classFilter, statusFilter, students],
   );
+
+  function createStudent() {
+    const id = newStudentId.trim().toUpperCase();
+    const name = newStudentName.trim();
+    const className = newStudentClass.trim().toUpperCase();
+    if (!id || !name || !className) {
+      setAdminError("Enter a student ID, name, and class.");
+      return;
+    }
+    if (students.some((student) => student.id.toUpperCase() === id)) {
+      setAdminError("That Student ID is already in use.");
+      return;
+    }
+
+    updateStudents((current) => [
+      { id, name, className, fees: [] },
+      ...current,
+    ]);
+    setNewStudentId("");
+    setNewStudentName("");
+    setNewStudentClass("");
+    setAdminError("");
+  }
+
+  function beginStudentEdit(student: Student) {
+    setEditingStudentId(student.id);
+    setEditStudentName(student.name);
+    setEditStudentClass(student.className);
+    setAdminError("");
+  }
+
+  function saveStudentEdit(studentId: string) {
+    const name = editStudentName.trim();
+    const className = editStudentClass.trim().toUpperCase();
+    if (!name || !className) {
+      setAdminError("Enter a student name and class.");
+      return;
+    }
+    updateStudents((current) =>
+      current.map((student) =>
+        student.id === studentId ? { ...student, name, className } : student,
+      ),
+    );
+    setEditingStudentId(null);
+    setAdminError("");
+  }
+
+  function removeStudent(studentId: string) {
+    updateStudents((current) =>
+      current.filter((student) => student.id !== studentId),
+    );
+    if (activeStudentId === studentId) {
+      setActiveStudentId(null);
+      setSelectedFeeIds([]);
+    }
+  }
+
+  function addFee(studentId: string) {
+    const label = newFeeLabel.trim();
+    const amountKobo = parseNairaToKobo(newFeeAmount);
+    if (!label || amountKobo === null || amountKobo <= 0) {
+      setAdminError("Enter a fee name and a valid amount greater than ₦0.");
+      return;
+    }
+
+    updateStudents((current) =>
+      current.map((student) =>
+        student.id === studentId
+          ? {
+              ...student,
+              fees: [
+                ...student.fees,
+                {
+                  id: `fee-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                  label,
+                  amountKobo,
+                  status: "pending",
+                },
+              ],
+            }
+          : student,
+      ),
+    );
+    setAddingFeeFor(null);
+    setNewFeeLabel("");
+    setNewFeeAmount("");
+    setAdminError("");
+  }
+
+  function removeFee(studentId: string, feeId: string) {
+    updateStudents((current) =>
+      current.map((student) =>
+        student.id === studentId
+          ? { ...student, fees: student.fees.filter((fee) => fee.id !== feeId) }
+          : student,
+      ),
+    );
+  }
+
+  function toggleFeeStatus(studentId: string, feeId: string) {
+    updateStudents((current) =>
+      current.map((student) =>
+        student.id === studentId
+          ? {
+              ...student,
+              fees: student.fees.map((fee) =>
+                fee.id === feeId
+                  ? { ...fee, status: fee.status === "paid" ? "pending" : "paid" }
+                  : fee,
+              ),
+            }
+          : student,
+      ),
+    );
+  }
+
+  function resetDemoData() {
+    updateStudents(() =>
+      startingStudents.map((student) => ({
+        ...student,
+        fees: student.fees.map((fee) => ({ ...fee })),
+      })),
+    );
+    setAdminError("");
+  }
 
   function lookupStudent() {
     const normalizedId = studentIdInput.trim().toUpperCase();
@@ -151,7 +327,7 @@ export default function App() {
       });
       if (transaction.status === "confirmed") {
         const paidIds = new Set(selectedFeeIds);
-        setStudents((current) =>
+        updateStudents((current) =>
           current.map((student) =>
             student.id === activeStudent.id
               ? {
@@ -207,6 +383,57 @@ export default function App() {
         subtitle="A quick view of fee payment status by class."
       >
         {tabBar}
+        <Card style={styles.noticeCard}>
+          <Text style={styles.studentName}>Demo admin · no secure sign-in</Text>
+          <Text style={styles.muted}>
+            Changes are saved only in this browser. Payments are simulated and
+            records are not shared with other devices.
+          </Text>
+        </Card>
+        {storageError ? (
+          <Card>
+            <Text style={styles.error}>{storageError}</Text>
+            <PrimaryButton
+              label="Reset to starting demo data"
+              variant="secondary"
+              onPress={resetDemoData}
+            />
+          </Card>
+        ) : null}
+        <Card>
+          <Text style={styles.sectionTitle}>Add a student</Text>
+          <FieldLabel>Student ID</FieldLabel>
+          <TextInput
+            accessibilityLabel="New student ID"
+            autoCapitalize="characters"
+            onChangeText={setNewStudentId}
+            placeholder="e.g. ELR-2026-005"
+            placeholderTextColor="#8b958d"
+            style={styles.input}
+            value={newStudentId}
+          />
+          <FieldLabel>Student name</FieldLabel>
+          <TextInput
+            accessibilityLabel="New student name"
+            onChangeText={setNewStudentName}
+            placeholder="Full name"
+            placeholderTextColor="#8b958d"
+            style={styles.input}
+            value={newStudentName}
+          />
+          <FieldLabel>Class</FieldLabel>
+          <TextInput
+            accessibilityLabel="New student class"
+            autoCapitalize="characters"
+            onChangeText={setNewStudentClass}
+            placeholder="e.g. SS1"
+            placeholderTextColor="#8b958d"
+            style={styles.input}
+            value={newStudentClass}
+          />
+          <PrimaryButton label="Add student" onPress={createStudent} />
+        </Card>
+        {adminError ? <Text style={styles.error}>{adminError}</Text> : null}
         <View style={styles.metrics}>
           <Card style={styles.metricCard}>
             <Text style={styles.metricValue}>
@@ -248,14 +475,129 @@ export default function App() {
           <Text style={styles.muted}>{filteredStudents.length} shown</Text>
         </View>
         {filteredStudents.map((student) => (
-          <Card key={student.id} style={styles.studentRow}>
-            <View style={styles.studentCopy}>
-              <Text style={styles.studentName}>{student.name}</Text>
-              <Text style={styles.muted}>
-                {student.id} · {student.className}
-              </Text>
+          <Card key={student.id} style={styles.adminStudentCard}>
+            <View style={styles.studentRow}>
+              <View style={styles.studentCopy}>
+                <Text style={styles.studentName}>{student.name}</Text>
+                <Text style={styles.muted}>
+                  {student.id} · {student.className}
+                </Text>
+              </View>
+              <StatusPill
+                status={isStudentPaid(student) ? "confirmed" : "pending"}
+              />
             </View>
-            <StatusPill status={isStudentPaid(student) ? "confirmed" : "pending"} />
+            <View style={styles.adminActions}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => beginStudentEdit(student)}
+              >
+                <Text style={styles.linkAction}>
+                  {editingStudentId === student.id ? "Cancel edit" : "Edit student"}
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  setAddingFeeFor(
+                    addingFeeFor === student.id ? null : student.id,
+                  );
+                  setAdminError("");
+                }}
+              >
+                <Text style={styles.linkAction}>
+                  {addingFeeFor === student.id ? "Cancel fee" : "Add fee"}
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => removeStudent(student.id)}
+              >
+                <Text style={styles.dangerAction}>Remove student</Text>
+              </Pressable>
+            </View>
+            {editingStudentId === student.id ? (
+              <View style={styles.adminForm}>
+                <FieldLabel>Name</FieldLabel>
+                <TextInput
+                  accessibilityLabel={`Edit ${student.id} name`}
+                  onChangeText={setEditStudentName}
+                  style={styles.input}
+                  value={editStudentName}
+                />
+                <FieldLabel>Class</FieldLabel>
+                <TextInput
+                  accessibilityLabel={`Edit ${student.id} class`}
+                  autoCapitalize="characters"
+                  onChangeText={setEditStudentClass}
+                  style={styles.input}
+                  value={editStudentClass}
+                />
+                <PrimaryButton
+                  label="Save student"
+                  onPress={() => saveStudentEdit(student.id)}
+                />
+              </View>
+            ) : null}
+            <View style={styles.adminFees}>
+              {student.fees.length ? (
+                student.fees.map((fee) => (
+                  <View key={fee.id} style={styles.adminFeeRow}>
+                    <View style={styles.studentCopy}>
+                      <Text style={styles.feeName}>{fee.label}</Text>
+                      <Text style={styles.muted}>
+                        {formatNaira(fee.amountKobo)} · {fee.status}
+                      </Text>
+                    </View>
+                    <View style={styles.adminActions}>
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => toggleFeeStatus(student.id, fee.id)}
+                      >
+                        <Text style={styles.linkAction}>
+                          Mark {fee.status === "paid" ? "pending" : "paid"}
+                        </Text>
+                      </Pressable>
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => removeFee(student.id, fee.id)}
+                      >
+                        <Text style={styles.dangerAction}>Remove</Text>
+                      </Pressable>
+                    </View>
+                  </View>
+                ))
+              ) : (
+                <Text style={styles.muted}>No fees have been added.</Text>
+              )}
+            </View>
+            {addingFeeFor === student.id ? (
+              <View style={styles.adminForm}>
+                <FieldLabel>Fee name</FieldLabel>
+                <TextInput
+                  accessibilityLabel={`New fee for ${student.id}`}
+                  onChangeText={setNewFeeLabel}
+                  placeholder="e.g. Sports levy"
+                  placeholderTextColor="#8b958d"
+                  style={styles.input}
+                  value={newFeeLabel}
+                />
+                <FieldLabel>Amount (NGN)</FieldLabel>
+                <TextInput
+                  accessibilityLabel={`New fee amount for ${student.id}`}
+                  keyboardType="decimal-pad"
+                  onChangeText={setNewFeeAmount}
+                  placeholder="25000.00"
+                  placeholderTextColor="#8b958d"
+                  style={styles.input}
+                  value={newFeeAmount}
+                />
+                <PrimaryButton
+                  label="Save fee"
+                  onPress={() => addFee(student.id)}
+                />
+              </View>
+            ) : null}
           </Card>
         ))}
         {!filteredStudents.length ? (
@@ -387,12 +729,16 @@ export default function App() {
             <PrimaryButton
               label="Save receipt"
               variant="secondary"
-              onPress={() =>
-                Alert.alert(
-                  "Receipt ready",
-                  "This demo receipt is displayed above and ready to save or print from your device.",
-                )
-              }
+              onPress={() => {
+                if (Platform.OS === "web" && typeof window !== "undefined") {
+                  window.print();
+                } else {
+                  Alert.alert(
+                    "Receipt ready",
+                    "This demo receipt is displayed above and ready to save or print from your device.",
+                  );
+                }
+              }}
             />
           }
         />
@@ -492,11 +838,16 @@ export default function App() {
                 <Text style={styles.feeAmount}>{formatNaira(fee.amountKobo)}</Text>
               </View>
             ))}
+            {!activeStudent.fees.length ? (
+              <Text style={styles.muted}>No fee items have been assigned yet.</Text>
+            ) : null}
             <PrimaryButton
               label={
                 pendingFees.length
                   ? `Continue · ${pendingFees.length} outstanding`
-                  : "All fees paid"
+                  : activeStudent.fees.length
+                    ? "All fees paid"
+                    : "No fees assigned"
               }
               onPress={() => {
                 setSelectedFeeIds(pendingFees.map((fee) => fee.id));
@@ -737,6 +1088,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 10,
   },
+  noticeCard: {
+    backgroundColor: "#fff8e6",
+    borderColor: "#f0e2bd",
+  },
   metricCard: {
     flex: 1,
     padding: 15,
@@ -794,5 +1149,39 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 8,
     padding: 15,
+  },
+  adminStudentCard: {
+    padding: 15,
+  },
+  adminActions: {
+    alignItems: "center",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 14,
+    marginTop: 12,
+  },
+  dangerAction: {
+    color: "#a23b32",
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  adminFees: {
+    borderTopColor: "#edf0eb",
+    borderTopWidth: 1,
+    gap: 4,
+    marginTop: 14,
+    paddingTop: 6,
+  },
+  adminFeeRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 8,
+    minHeight: 48,
+  },
+  adminForm: {
+    borderTopColor: "#edf0eb",
+    borderTopWidth: 1,
+    marginTop: 14,
+    paddingTop: 12,
   },
 });

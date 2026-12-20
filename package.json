@@ -9,6 +9,7 @@
   "scripts": {
     "start:paier": "expo start apps/paier",
     "start:school-pay": "expo start apps/school-pay",
+    "build:web": "npm run web:export --workspace @paier/app && npm run web:export --workspace @paier/school-pay",
     "typecheck": "tsc --noEmit --project apps/paier/tsconfig.json && tsc --noEmit --project apps/school-pay/tsconfig.json",
     "test:core": "node --experimental-strip-types --test packages/core/money.test.mjs packages/core/mockGateway.test.mjs"
   },

@@ -6,6 +6,12 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+    "web": {
+      "output": "single"
+    },
+    "experiments": {
+      "baseUrl": "/paier/school-pay"
+    },
     "splash": {
       "backgroundColor": "#f6f7f2"
     },

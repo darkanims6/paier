@@ -2,6 +2,7 @@ import { useRef } from "react";
 import type { PropsWithChildren, ReactNode } from "react";
 import {
   Animated,
+  Platform,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -82,7 +83,7 @@ export function PrimaryButton({
       toValue,
       speed: 28,
       bounciness: 8,
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== "web",
     }).start();
 
   return (
