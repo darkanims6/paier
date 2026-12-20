@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Paier",
+    "slug": "paier-prototype",
+    "scheme": "paier",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#f6f7f2"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#d8f56a"
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@paier/school-pay",
+  "version": "1.0.0",
+  "private": true,
+  "main": "expo/AppEntry",
+  "dependencies": {
+    "@paier/core": "1.0.0",
+    "@paier/ui": "1.0.0",
+    "expo": "~58.1.4",
+    "react": "19.3.0",
+    "react-native": "0.88.2"
+  }
+}
