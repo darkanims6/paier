@@ -13,6 +13,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "ng.eloracollege.schoolpay",
       "adaptiveIcon": {
         "backgroundColor": "#d8f56a"
       }

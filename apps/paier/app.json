@@ -13,6 +13,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "me.paier.prototype",
       "adaptiveIcon": {
         "backgroundColor": "#d8f56a"
       }

@@ -33,6 +33,19 @@ npm run start:school-pay
 Scan the Expo Go QR code or launch the app in a configured simulator. Press
 `a` or `i` in the Expo terminal to open an Android or iOS simulator.
 
+## Android APK release
+
+Push a version tag to build APKs for both apps and publish them as GitHub
+Release assets:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Download the APKs from [GitHub Releases](https://github.com/darkanims6/paier/releases).
+These debug-signed builds are for testing only, not production distribution.
+
 ## Checks
 
 ```sh
