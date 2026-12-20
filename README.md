@@ -1,76 +1,129 @@
-# Paier prototype monorepo
+# Paier demo apps
 
-Two Expo + React Native prototypes sharing a lightweight TypeScript core and
-reusable UI package. Both apps can also be exported as browser apps and hosted
-on GitHub Pages.
+Paier and Elora College School Pay are self-contained HTML, CSS, and JavaScript
+demos. The web apps have no npm dependencies, build step, or server runtime;
+the same files are used by the mobile and desktop wrappers.
 
-## Requirements
+## Try the web apps
 
-- Node.js 22.13+, 24.3+, or 26+
-- npm
-- Expo Go on an iOS or Android device, an iOS/Android simulator, or a browser
-
-## Run locally
-
-From the repository root, install the workspace dependencies once:
+Open `web/index.html` in a browser, or serve the files locally:
 
 ```sh
-npm install
+python3 -m http.server 8000 --directory web
 ```
 
-Start the Paier payment-link and escrow prototype:
+Then visit `http://localhost:8000/`, `http://localhost:8000/paier/`, or
+`http://localhost:8000/school-pay/`. A local HTTP server is recommended for
+consistent browser storage behavior; it does not install project dependencies.
+
+The static files under `web/` can be published to GitHub Pages or any static
+host without npm. **The repository's current Pages workflow has not yet been
+switched to deploy these files**; it still runs the legacy Expo/npm export.
+Until that workflow is migrated, use the local server above to try the new
+static versions. After migration, the public pages can be
+`https://darkanims6.github.io/paier/`,
+`https://darkanims6.github.io/paier/paier/`, and
+`https://darkanims6.github.io/paier/school-pay/`.
+
+## What the demos do
+
+- **Paier:** create a payment link, preview checkout, switch the mock failure
+  state, optionally hold a mock payment in escrow, and mark delivery to settle
+  it.
+- **School Pay:** look up a student such as `ELR-2026-001`, select outstanding
+  fees, preview a mock checkout, and print a receipt. The **Bursar** tab lets
+  you edit the sample students and fees.
+
+For example, a parent can enter `ELR-2026-001`, select the tuition and PTA fee,
+and press **Pay fees (Mock)**. A successful demo checkout marks those items paid
+and displays a receipt. No card is charged. Bursar changes are stored only in
+that app's local browser/WebView storage; they are not shared with a school or
+other devices. The admin demo has no login or authorization controls.
+
+## Mobile: Flutter WebViews
+
+The Flutter project at `mobile/` packages a copy of the static site as local
+assets, so the demos open without a network connection. Install Flutter 3.38+
+and the platform toolchains first (Android Studio/SDK; Xcode on macOS for iOS):
 
 ```sh
-npm run start:paier
+cd mobile
+./create_platforms.sh       # once: generate Android and iOS host projects
+flutter pub get
+./sync_web_assets.sh        # run again after changing files under ../web
+flutter run
 ```
 
-Start the Elora College School Pay prototype:
+Build an Android APK with `flutter build apk`. Build for iOS on macOS with
+`flutter build ios`, then sign and distribute from Xcode. The wrapper opens the
+landing page, from which either demo can be selected.
+
+## Desktop: Tauri
+
+The Tauri v2 configuration at `desktop/` points to the static `web/` files, so
+the intended desktop bundle needs no npm frontend or web server. The desktop
+wrapper is not build-ready yet: its required Cargo build script is missing.
+After that build setup is completed, install Rust/Cargo, the
+[Tauri prerequisites](https://v2.tauri.app/start/prerequisites/), and the
+Tauri CLI:
 
 ```sh
-npm run start:school-pay
+cargo install tauri-cli --version '^2' --locked
+cd desktop
+cargo tauri dev
+cargo tauri build
 ```
 
-Start the browser versions with Expo:
+Then `cargo tauri dev` should open both apps in a native desktop window and
+`cargo tauri build` should create a bundle for the current operating system.
 
-```sh
-npm run start:paier -- --web
-npm run start:school-pay -- --web
-```
+## How this would work in production
 
-Or build both static browser apps:
+These are UI prototypes, not payment software. A real deployment would keep
+the HTML frontend but connect it to a trusted backend:
 
-```sh
-npm run build:web
-```
+1. A creator creates a link; the backend stores it and returns a public URL,
+   for example `https://pay.example.com/leo/design`.
+2. The payer reviews the amount and starts checkout. The server creates a
+   payment-provider session and returns a redirect or secure checkout token;
+   the browser must never receive payment-provider secret keys.
+3. The provider sends a signed webhook to the backend. The backend verifies it,
+   records the transaction, and returns a receipt page. Escrow release would
+   be an authenticated server-side action, not a local button update.
+4. A school administrator signs in with an authorized account. Student records
+   and fee status live in a protected database; each request checks the
+   administrator's role. Parents see only the records they are allowed to view.
 
-The exports are written to `apps/paier/web-build` and
-`apps/school-pay/web-build`. The Pages workflow assembles them under
-`/paier/paier/` and `/paier/school-pay/`, with a landing page at the repository
-root. Once deployed, visit `https://darkanims6.github.io/paier/`,
-`https://darkanims6.github.io/paier/paier/`, or
-`https://darkanims6.github.io/paier/school-pay/`. Open
-**Actions → Deploy web apps to GitHub Pages → Run workflow** to publish them.
-The first run enables Pages with **GitHub Actions** as its source when
-repository permissions allow; otherwise, a repository admin must enable Pages
-in Settings.
+For instance, tapping **Pay Now** in a production Paier app could open the
+provider's hosted checkout, then deep-link back to a verified receipt. A school
+payment would only mark selected fee items paid after the backend receives and
+verifies the provider's confirmation. The current mock checkout deliberately
+simulates those states and must not be used to claim that money moved.
 
-On the mobile commands, scan the Expo Go QR code or launch a configured
-simulator. Press `a` or `i` in the Expo terminal to open an Android or iOS
-simulator.
+The web files can be hosted on GitHub Pages or another static host. Flutter and
+Tauri can bundle the same files for offline app shells. The wrappers do not add
+a backend, payment processing, secure admin login, or cross-device data sync.
+The production examples above describe an architecture, not permission to use
+this code for a commercial service; see the license below.
 
-## Demo data and admin
+## License
 
-Checkout in both apps is simulated; no payment provider is connected. School
-Pay's **Bursar** tab is a demo admin panel for editing students and fee items.
-On the web, School Pay saves records in that browser's local storage; they are
-not shared across browsers or devices and there is no secure admin sign-in.
-This is not a shared database. Use a hosted backend with authentication and
-server-side access controls before entering real student data or relying on
-admin permissions.
+This project uses the
+[PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/).
+It permits use, modification, and redistribution only for permitted
+noncommercial purposes. It is source-available, not an OSI-approved open-source
+license. Commercial use requires separate permission from the licensor.
 
 ## Checks
 
+Run the dependency-free JavaScript tests with Node.js:
+
 ```sh
-npm run typecheck
-npm run test:core
+node --test web/tests/core.test.mjs
 ```
+
+The static web apps do not need Node/npm to open, host, or use. This repository
+still contains the legacy Expo package manifests, and its current GitHub Pages
+workflow still uses npm; those legacy paths need npm until they are removed or
+migrated. Flutter and Rust/Tauri are separate toolchains for producing native
+app packages.

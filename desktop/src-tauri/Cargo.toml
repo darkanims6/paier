@@ -1,0 +1,16 @@
+[package]
+name = "paier-desktop"
+version = "1.0.0"
+description = "Desktop wrapper for the Paier and School Pay demos"
+authors = ["Paier"]
+edition = "2021"
+
+[lib]
+name = "paier_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }

@@ -1,0 +1,118 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #17231e;
+  background: #f6f7f2;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+
+.screen { width: min(100% - 32px, 600px); margin: 0 auto; padding: 48px 0 64px; }
+.eyebrow { margin: 0 0 10px; color: #1d654d; font-size: 11px; font-weight: 850; letter-spacing: 1.25px; text-transform: uppercase; }
+h1 { margin: 0; font-size: clamp(2rem, 8vw, 2.8rem); line-height: 1.08; letter-spacing: -.055em; }
+h2, h3, p { margin-top: 0; }
+.subtitle { margin: 12px 0 24px; color: #66736b; font-size: 15px; line-height: 1.55; }
+.card { margin: 14px 0; padding: 20px; border: 1px solid #e5e9e1; border-radius: 22px; background: #fff; box-shadow: 0 5px 18px rgb(23 35 30 / 3%); }
+.card h2, .card h3 { margin-bottom: 5px; }
+.muted { color: #77827b; font-size: 13px; line-height: 1.5; }
+.section-heading, .row, .student-header, .receipt-heading, .receipt-details > div, .fee-row, .transaction-row, .admin-actions, .filters, .tabs, .total-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.section-heading { margin: 28px 0 10px; align-items: baseline; }
+.section-heading h2 { margin: 0; font-size: 18px; }
+.section-heading .muted { margin: 0; }
+.row-main { min-width: 0; flex: 1; }
+.handle-card { background: #e5f3d0; border-color: #d9e8c1; }
+.handle { margin: 5px 0 0; font-size: 22px; font-weight: 900; }
+.avatar, .school-mark { display: grid; width: 46px; height: 46px; flex: 0 0 auto; place-items: center; border-radius: 15px; background: #d8f56a; font-size: 20px; font-weight: 900; }
+.button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; margin: 8px 0 0; padding: 12px 17px; border: 0; border-radius: 14px; background: #1d654d; color: white; font-weight: 800; text-align: center; text-decoration: none; }
+.button:hover { background: #174f3c; }
+.button:disabled { cursor: not-allowed; opacity: .55; }
+.button.secondary { border: 1px solid #e1e6de; background: white; color: #17231e; }
+.button.danger { background: #a23b32; }
+.button.wide { width: 100%; }
+.button-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.button-row .button { margin: 0; }
+.text-button { padding: 5px 0; border: 0; background: none; color: #1d654d; font-size: 13px; font-weight: 800; }
+.text-button.danger-text { color: #a23b32; }
+.link-card, .transaction-card { display: block; color: inherit; text-decoration: none; transition: transform 120ms ease, border-color 120ms ease; }
+.link-card:hover, .link-card:focus-visible { transform: translateY(-2px); border-color: #1d654d; outline: none; }
+.link-title { margin: 0 0 4px; font-size: 15px; font-weight: 800; }
+.amount { flex: 0 0 auto; font-size: 15px; font-weight: 900; }
+.amount.large { margin: 22px 0 0; font-size: clamp(2.2rem, 8vw, 2.8rem); letter-spacing: -.04em; }
+.tag { display: inline-block; margin-top: 10px; color: #1d654d; font-size: 12px; font-weight: 800; }
+.status { display: inline-flex; width: max-content; align-items: center; padding: 5px 9px; border-radius: 999px; background: #edf0eb; color: #5e6962; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.status-pending { background: #fff2d6; color: #81540b; }
+.status-verifying { background: #e8efff; color: #36538b; }
+.status-confirmed, .status-settled { background: #e0f3e8; color: #1f684a; }
+.status-failed { background: #fde8e5; color: #a23b32; }
+.status-held { background: #eee7ff; color: #5c4291; }
+.status-line { display: flex; justify-content: space-between; align-items: center; margin: 14px 0; }
+.form-field { display: block; margin: 14px 0; }
+.form-field span, .field-label { display: block; margin-bottom: 7px; color: #45554b; font-size: 12px; font-weight: 800; }
+.input, .select { width: 100%; min-height: 48px; padding: 11px 13px; border: 1px solid #e1e6de; border-radius: 13px; background: #f9faf7; color: #17231e; }
+.input:focus, .select:focus { border-color: #1d654d; outline: 3px solid rgb(29 101 77 / 12%); }
+.error { margin: 12px 0; color: #a23b32; font-size: 13px; line-height: 1.45; }
+.success { margin: 12px 0; color: #1d654d; font-size: 13px; }
+.notice { padding: 14px 16px; border: 1px solid #f0e2bd; border-radius: 16px; background: #fff8e6; color: #6c5a30; font-size: 13px; line-height: 1.5; }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.switch-row label { display: flex; align-items: center; gap: 10px; }
+.switch-row input { width: 20px; height: 20px; accent-color: #1d654d; }
+.tabs { margin: 0 0 18px; padding: 5px; border-radius: 16px; background: #e9ede6; }
+.tabs button { flex: 1; min-height: 40px; border: 0; border-radius: 12px; background: transparent; color: #77827b; font-weight: 800; }
+.tabs button[aria-current="page"] { background: white; color: #17231e; }
+.school-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+.school-brand h2, .school-brand p { margin: 0; }
+.student-header { justify-content: flex-start; }
+.student-header .status { margin-left: auto; }
+.fee-row { min-height: 56px; padding: 10px 0; border-bottom: 1px solid #edf0eb; }
+.fee-row:last-child { border-bottom: 0; }
+.fee-row label { display: flex; flex: 1; align-items: center; gap: 10px; }
+.fee-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: #1d654d; }
+.fee-name { margin: 0; font-size: 13px; font-weight: 800; }
+.fee-state { margin: 3px 0 0; color: #77827b; font-size: 11px; }
+.fee-state.paid { color: #1d654d; }
+.dashed-rule { margin: 12px 0; border-top: 1px dashed #dce2d9; }
+.total-row { margin: 10px 0; }
+.total-row strong { font-size: 15px; }
+.total-row.total { margin-top: 14px; }
+.total-row.total strong { font-size: 18px; }
+.receipt-card { padding: 24px; }
+.receipt-heading { align-items: flex-start; }
+.receipt-heading h2 { margin: 0; font-size: 19px; }
+.receipt-total { margin: 24px 0 6px; font-size: 34px; font-weight: 900; letter-spacing: -.04em; }
+.receipt-details { margin: 20px 0 0; }
+.receipt-details > div { align-items: flex-start; padding: 10px 0; border-top: 1px solid #edf0eb; }
+.receipt-details dt { color: #77827b; font-size: 12px; }
+.receipt-details dd { max-width: 65%; margin: 0; font-size: 12px; font-weight: 800; text-align: right; overflow-wrap: anywhere; }
+.receipt-fees { margin-top: 18px; padding-top: 12px; border-top: 1px dashed #dce2d9; }
+.receipt-fees > div { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 12px; }
+.receipt-fees strong { white-space: nowrap; }
+.metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 16px 0; }
+.metric strong { display: block; margin-bottom: 3px; font-size: 26px; }
+.filters { justify-content: flex-start; flex-wrap: wrap; margin: 12px 0; }
+.filters .select { width: auto; min-width: 130px; }
+.admin-actions { justify-content: flex-start; flex-wrap: wrap; margin-top: 12px; }
+.admin-fees { margin-top: 14px; padding-top: 10px; border-top: 1px solid #edf0eb; }
+.admin-fee-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; }
+.admin-form { margin-top: 14px; padding-top: 12px; border-top: 1px solid #edf0eb; }
+.footer-link { display: inline-block; margin-bottom: 20px; color: #1d654d; font-size: 13px; font-weight: 800; text-decoration: none; }
+dialog { width: min(100% - 28px, 500px); max-height: 90vh; padding: 0; border: 0; border-radius: 22px; box-shadow: 0 18px 70px rgb(0 0 0 / 25%); }
+dialog::backdrop { background: rgb(13 23 18 / 45%); }
+dialog .card { margin: 0; border: 0; box-shadow: none; }
+
+@media (max-width: 480px) {
+  .screen { width: min(100% - 24px, 600px); padding-top: 28px; }
+  .card { padding: 17px; border-radius: 18px; }
+  .receipt-card { padding: 18px; }
+  .admin-fee-row { align-items: flex-start; flex-direction: column; }
+}
+@media print {
+  body { background: white; }
+  .screen { width: 100%; padding: 0; }
+  .tabs, .button, .footer-link { display: none !important; }
+  .card { box-shadow: none; }
+}
