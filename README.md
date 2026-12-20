@@ -50,8 +50,9 @@ root. Once deployed, visit `https://darkanims6.github.io/paier/`,
 `https://darkanims6.github.io/paier/paier/`, or
 `https://darkanims6.github.io/paier/school-pay/`. Open
 **Actions → Deploy web apps to GitHub Pages → Run workflow** to publish them.
-Pages must be enabled for the repository with **GitHub Actions** as its build
-and deployment source.
+The first run enables Pages with **GitHub Actions** as its source when
+repository permissions allow; otherwise, a repository admin must enable Pages
+in Settings.
 
 On the mobile commands, scan the Expo Go QR code or launch a configured
 simulator. Press `a` or `i` in the Expo terminal to open an Android or iOS
